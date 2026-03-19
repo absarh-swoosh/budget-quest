@@ -1,23 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Budget Quest — AllChild × Be Shaping the Future</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>💰</text></svg>">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-</style>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}</style>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-</head>
-<body>
-<div id="root"></div>
+</head><body><div id="root"></div>
 <script type="text/babel">
 const { useState, useCallback, useMemo, useRef, useEffect } = React;
-
 
 
 
@@ -30,10 +21,14 @@ if(typeof document!=="undefined"&&!document.getElementById("bq-css")){
     @keyframes floatIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
     @keyframes popIn{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
     @keyframes confettiFall{0%{transform:translateY(-100vh) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+    @keyframes slideInLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
     .bq-tile{transition:all 0.15s;}
     input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
     input[type=number]{-moz-appearance:textfield}
     button{transition:opacity 0.15s}button:hover{opacity:0.9}button:active{opacity:0.8}
+    @media(min-width:1400px){html{font-size:clamp(16px,1.1vw,22px);}}
+    @media(min-width:1800px){html{font-size:clamp(18px,1.2vw,26px);}}
+    @media(max-height:700px){html{font-size:14px;}}
   `;document.head.appendChild(s);
 }
 
@@ -84,46 +79,75 @@ const SL={
 };
 
 const C={
-  Jordan:{s:23197,g:"M",c:"#C41E3A",d:"He's a senior tech leader in a major firm and lives 10 miles from his place of work. Jordan leads an expensive lifestyle, from high-end rent, car, and subscription costs.\n\nHe needs support with managing his money wisely to support his long-term goals."},
-  Sofia:{s:2344,g:"F",c:"#7B1FA2",d:"She's a junior consultant and lives 5 miles from her place of work. Sofia's recently moved into a new flat but would now also like to save for a car.\n\nShe needs support with long-term saving and balancing comfort with healthy finances."},
-  Malik:{s:1955,g:"M",c:"#388E3C",d:"Malik is a recent graduate and lives 4 miles from his place of work. Malik lives with family and contributes to household bills. He loves music and eating out.\n\nHe needs support with finances by choosing what luxuries to cut back on."},
-  Ava:{s:7936,g:"F",c:"#0288D1",d:"She's a newly self-employed beauty technician and lives 2 miles from her salon. Ava loves going out with her friends but wants the best chance for her salon to grow.\n\nShe needs support with cutting personal costs and saving to invest in her salon."},
+  Jordan:{s:10200,g:"M",c:"#C41E3A",dist:10,d:"He's a senior tech leader and lives 10 miles from work. Jordan leads an expensive lifestyle.\n\nHe needs support managing his money wisely."},
+  Sofia:{s:2100,g:"F",c:"#7B1FA2",dist:5,d:"She's a junior consultant and lives 5 miles from work. Sofia's moved into a new flat and wants to save for a car.\n\nShe needs support with long-term saving."},
+  Malik:{s:1650,g:"M",c:"#388E3C",dist:4,d:"Malik is a recent graduate and lives 4 miles from work. He lives with family and loves music and eating out.\n\nHe needs support choosing what luxuries to cut back on."},
+  Ava:{s:5300,g:"F",c:"#0288D1",dist:2,d:"She's a self-employed beauty technician and lives 2 miles from her salon. Ava loves going out with friends.\n\nShe needs support cutting personal costs and saving to invest in her salon."},
 };
 const CO=["Jordan","Sofia","Malik","Ava"];
-const he=c=>C[c].g==="M"?"he":"she";
-const his=c=>C[c].g==="M"?"his":"her";
+const he=c=>C[c].g==="M"?"he":"she";const his=c=>C[c].g==="M"?"his":"her";const Him=c=>C[c].g==="M"?"him":"her";
 const BN=["Gas","Groceries","Electric","Water","Internet","Phone","Rent"];
-const B={
-  Ava:[[130,400,160,90,55,55,2600],[110,420,140,90,55,55,2600],[100,410,130,90,55,55,2600]],
-  Jordan:[[380,1500,430,220,100,90,7500],[350,1550,400,220,100,90,7500],[330,1500,380,220,100,90,7500]],
-  Sofia:[[38,210,52,30,35,30,640],[35,215,48,30,35,30,640],[32,205,45,30,35,30,640]],
-  Malik:[[32,260,42,28,32,35,430],[30,265,40,28,32,35,430],[28,255,38,28,32,35,430]],
-};
+
+// ═══ SCALAR ENGINE ═══
+const BILL_S1=[0.020,0.118,0.026,0.017,0.019,0.021,0.195];
+const BILL_S2=[0.017,0.122,0.024,0.016,0.020,0.019,0.198];
+const BILL_S3=[0.022,0.134,0.030,0.020,0.023,0.024,0.212];
+const getBills=(mo,ms)=>(mo===3?BILL_S3:mo===2?BILL_S2:BILL_S1).map(s=>Math.round(s*ms));
+const getBillTotal=(mo,ms)=>getBills(mo,ms).reduce((a,b)=>a+b,0);
+
+// Transport: varies per character, scalar of salary
+const TRANS_S_MAP={Malik:[0,0.012,0.062,0.082],Sofia:[0,0.010,0.058,0.078],Ava:[0,0.008,0.052,0.074],Jordan:[0,0.015,0.068,0.092]};
+const getTC=(ch,sal)=>TRANS_S_MAP[ch].map(s=>Math.round(s*sal));
+const TN=["Walk","Cycling","Travelcard","Pay as you Go"];const TN_J=["Walk","Drive","Travelcard","Uber"];
+const getTN=(ch,i)=>ch==="Jordan"?TN_J[i]:TN[i];
+const TW={Malik:[[-1,1,-1],[0,1,1],[1,0,1],[0,0,0]],Sofia:[[-1,1,-1],[0,1,0],[1,0,1],[0,0,0]],Ava:[[0,1,0],[0,1,1],[0,0,0],[0,0,0]],Jordan:[[-2,0,-3],[0,1,0],[1,0,1],[0,0,0]]};
+
+// Subs: scalar of salary, wants. Total=0.710, picking 4-5 = ~0.28-0.38
+const SUB_S=[0.018,0.130,0.100,0.018,0.170,0.058,0.006,0.135,0.075];
+const getSC=(sal)=>SUB_S.map(s=>Math.round(s*sal));
 const SS=["Spotify","UberEats","Virgin Active","Netflix","Eat Out","Gym Group","Cycling","Westfield","Tennis"];
 const SS_J=["Tidal HiFi","Private Chef","Equinox Gym","Sky Ultimate","Fine Dining","David Lloyd","Golf Range","Harrods","Padel Club"];
 const getSS=(ch,i)=>ch==="Jordan"?SS_J[i]:SS[i];
-const SC={Ava:[60,600,480,60,960,240,0,840,420],Jordan:[180,1740,1380,180,2820,720,0,2460,1200],Sofia:[18,180,144,18,288,72,0,252,120],Malik:[15,150,120,15,240,60,0,210,100]};
 const SW=[[0,0,1],[0,-1,1],[1,1,0],[0,0,1],[1,-1,1],[0,1,0],[0,1,0],[1,0,1],[1,1,0]];
-const TN=["Walk","Cycling","Travelcard","Pay as you Go"];
-const TN_J=["Walk","Drive","Travelcard","Uber"];
-const getTN=(ch,i)=>ch==="Jordan"?TN_J[i]:TN[i];
-const TC={Ava:[0,30,140,160],Jordan:[0,80,420,500],Sofia:[0,25,150,175],Malik:[0,20,125,145]};
-const TW={Ava:[[0,1,0],[0,1,1],[0,0,0],[0,0,0]],Jordan:[[-2,0,-3],[0,1,0],[1,0,1],[0,0,0]],Sofia:[[-1,1,-1],[0,1,0],[1,0,1],[0,0,0]],Malik:[[-1,1,-1],[0,1,1],[1,0,1],[0,0,0]]};
+const IS_SUB=[true,false,true,true,false,true,false,false,false];
 
-const CTX={
-  Ava:{1:[{h:"Moving In",x:"Ava needs to buy some new furniture for her flat.",q:"Using the furniture costs below, how much does she have to set aside?",m:"bubbles",ci:-1,cat:"N",items:[["Wardrobe",200],["Bedframe",180],["Desk",120],["Mirror Cabinet",100],["Rug",100]],opts:[{d:"MI",c:-700,t:"N",w:[0,0,0]}]}],
-    2:[{h:"Birthday Gifts",x:"Ava forgot her friend's birthday is in two days! It costs £200.",q:"How much is left in her current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-200,t:"W",w:[1,0,1]}]},{h:"Concert Tickets",x:"Ava's friends are going to see their favourite band at the O2. VIP tickets and dinner cost £175.",q:"How much is left in her current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-175,t:"W",w:[2,0,2]}]},{h:"Overtime",x:"Ava can see she's free for a few afternoons, so might be able to do overtime to earn extra cash.",q:"How much overtime should she do?",m:"tiles",ci:-1,cat:"",opts:[{d:"0 hours",c:0,t:"B",w:[0,0,1]},{d:"2 hrs/night",c:300,t:"B",w:[0,-1,0]},{d:"3 hrs/night",c:500,t:"B",w:[-1,-2,-1]},{d:"4 hrs/night",c:700,t:"B",w:[-2,-3,-2]}]},{h:"Uh Oh!",x:"Ava's washing machine has broken down — it's at the end of its life and beyond simple repair.",q:"Should Ava try a temporary fix or replace it?",m:"tiles_correct",ci:1,cat:"N",opts:[{d:"Temporary fix",c:-150,t:"N",w:[0,0,-1]},{d:"Replace it",c:-400,t:"N",w:[0,0,0]}]}],
-    3:[{h:"Excellent Service",x:"Ava just received a £100 tip from a new customer!",q:"How much money does she have in her current account now?",m:"input",ci:-1,cat:"",opts:[{d:"MI",c:100,t:"B",w:[0,0,1]}]},{h:"Helping Hands",x:"Ava would like to give some money to charity.",q:"How much do you think she should give?",m:"tiles",ci:-1,cat:"W",opts:[{d:"Nothing",c:0,t:"W",w:[-2,0,-1]},{d:"Small (£75)",c:-75,t:"W",w:[1,0,1]},{d:"Medium (£200)",c:-200,t:"W",w:[1,0,1]},{d:"Large (£400)",c:-400,t:"W",w:[2,0,2]}]},{h:"Lost Phone",x:"Ava has lost her phone and doesn't have insurance. A replacement costs £160.",q:"How much money does she have in her current account now?",m:"input",ci:-1,cat:"N",opts:[{d:"MI",c:-160,t:"N",w:[0,0,-1]}]}]},
-  Jordan:{1:[{h:"New Home Office",x:"Jordan needs to set up a home office for remote work days.",q:"Using the costs below, how much does he have to set aside?",m:"bubbles",ci:-1,cat:"N",items:[["Standing Desk",800],["Ergonomic Chair",600],["Monitor",450],["Keyboard Set",150],["Desk Lamp",100]],opts:[{d:"MI",c:-2100,t:"N",w:[0,0,0]}]}],
-    2:[{h:"Industry Conference",x:"Jordan's been invited to a prestigious tech conference. Entry, travel, and networking dinner costs £580.",q:"How much is left in his current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-580,t:"W",w:[2,0,1]}]},{h:"Team Dinner",x:"Jordan wants to take his team out for a celebration dinner. His share comes to £420.",q:"How much is left in his current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-420,t:"W",w:[2,0,1]}]},{h:"Freelance Consulting",x:"A startup has approached Jordan for weekend consulting work.",q:"How many weekends should he commit to?",m:"tiles",ci:-1,cat:"",opts:[{d:"0 weekends",c:0,t:"B",w:[1,0,1]},{d:"1 weekend",c:800,t:"B",w:[0,-1,0]},{d:"2 weekends",c:1600,t:"B",w:[-1,-2,-1]},{d:"3 weekends",c:2400,t:"B",w:[-2,-3,-2]}]},{h:"Uh Oh!",x:"Jordan's car has failed its MOT — it's near the end of its life and the mechanic says a basic patch won't last.",q:"Should Jordan get the minimum repair or fully replace the parts?",m:"tiles_correct",ci:1,cat:"N",opts:[{d:"Minimum repair",c:-450,t:"N",w:[0,0,-1]},{d:"Full replacement",c:-900,t:"N",w:[0,0,0]}]}],
-    3:[{h:"Quarterly Bonus",x:"Jordan just received his quarterly performance bonus of £1,500!",q:"How much money does he have in his current account now?",m:"input",ci:-1,cat:"",opts:[{d:"MI",c:1500,t:"B",w:[0,0,1]}]},{h:"Charity Gala",x:"Jordan's been invited to a high-profile charity gala dinner.",q:"How much should he donate?",m:"tiles",ci:-1,cat:"W",opts:[{d:"Nothing",c:0,t:"W",w:[-2,0,-1]},{d:"Small (£200)",c:-200,t:"W",w:[1,0,0]},{d:"Medium (£500)",c:-500,t:"W",w:[1,0,1]},{d:"Large (£1000)",c:-1000,t:"W",w:[2,0,2]}]},{h:"Parking Fine",x:"Jordan received a parking fine. It costs £350 to pay.",q:"How much money does he have in his current account now?",m:"input",ci:-1,cat:"N",opts:[{d:"MI",c:-350,t:"N",w:[0,0,-1]}]}]},
-  Sofia:{1:[{h:"Flat Essentials",x:"Sofia's just moved into her new flat and needs some essentials.",q:"Using the costs below, how much does she have to set aside?",m:"bubbles",ci:-1,cat:"N",items:[["Bedside Table",45],["Kitchen Set",65],["Towels & Bedding",55],["Cleaning Supplies",25]],opts:[{d:"MI",c:-190,t:"N",w:[0,0,0]}]}],
-    2:[{h:"Leaving Gift",x:"Sofia's colleague is leaving. The team collection and farewell card costs £30.",q:"How much is left in her current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-30,t:"W",w:[1,0,1]}]},{h:"Brunch with Friends",x:"Sofia's friends are going to brunch and the cinema. It costs £40.",q:"How much is left in her current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-40,t:"W",w:[2,0,1]}]},{h:"Extra Project Hours",x:"Sofia's manager has offered her overtime on a client project.",q:"How many extra hours should she do?",m:"tiles",ci:-1,cat:"",opts:[{d:"0 hours",c:0,t:"B",w:[0,0,1]},{d:"5 hours",c:80,t:"B",w:[0,-1,0]},{d:"10 hours",c:160,t:"B",w:[-1,-2,-1]},{d:"15 hours",c:240,t:"B",w:[-2,-3,-2]}]},{h:"Uh Oh!",x:"Sofia's oven is near the end of its life and has stopped working — a patch repair won't hold.",q:"Should Sofia get a temporary fix or replace it?",m:"tiles_correct",ci:1,cat:"N",opts:[{d:"Temporary fix",c:-60,t:"N",w:[0,0,-1]},{d:"Replace it",c:-180,t:"N",w:[0,0,0]}]}],
-    3:[{h:"Referral Bonus",x:"Sofia referred a friend to her company and earned a £75 referral bonus!",q:"How much money does she have in her current account now?",m:"input",ci:-1,cat:"",opts:[{d:"MI",c:75,t:"B",w:[0,0,1]}]},{h:"Charity Fun Run",x:"Sofia wants to sign up for a local charity 5K run.",q:"How much should she contribute?",m:"tiles",ci:-1,cat:"W",opts:[{d:"Don't enter",c:0,t:"W",w:[-1,-1,-1]},{d:"Entry only (£10)",c:-10,t:"W",w:[1,1,1]},{d:"Entry + small (£20)",c:-20,t:"W",w:[1,1,1]},{d:"Entry + large (£35)",c:-35,t:"W",w:[2,1,1]}]},{h:"Cracked Laptop",x:"Sofia accidentally cracked her laptop screen. It costs £120 to repair.",q:"How much money does she have in her current account now?",m:"input",ci:-1,cat:"N",opts:[{d:"MI",c:-120,t:"N",w:[0,0,-1]}]}]},
-  Malik:{1:[{h:"Room Setup",x:"Malik wants to set up a proper workspace in his room.",q:"Using the costs below, how much does he have to set aside?",m:"bubbles",ci:-1,cat:"N",items:[["Desk",80],["Office Chair",60],["Desk Lamp",25],["Shelf Unit",35]],opts:[{d:"MI",c:-200,t:"N",w:[0,0,0]}]}],
-    2:[{h:"Best Mate's Birthday",x:"Malik's best friend is turning 21. A group gift and night out costs £40.",q:"How much is left in his current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-40,t:"W",w:[2,0,1]}]},{h:"Day Festival",x:"There's a one-day music festival this month. A ticket costs £55.",q:"How much is left in his current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-55,t:"W",w:[2,0,2]}]},{h:"Weekend Shifts",x:"Malik's manager has offered him extra weekend shifts.",q:"How many shifts should he do?",m:"tiles",ci:-1,cat:"",opts:[{d:"0 shifts",c:0,t:"B",w:[1,0,1]},{d:"1 shift",c:60,t:"B",w:[0,-1,0]},{d:"2 shifts",c:120,t:"B",w:[-1,-2,-1]},{d:"3 shifts",c:180,t:"B",w:[-2,-3,-2]}]},{h:"Uh Oh!",x:"Malik's iPhone 5 screen has cracked badly — the phone is old and on its last legs.",q:"Should Malik get the screen patched or buy a refurbished replacement?",m:"tiles_correct",ci:1,cat:"N",opts:[{d:"Patch the screen",c:-55,t:"N",w:[0,0,-1]},{d:"Buy refurbished",c:-150,t:"N",w:[0,0,0]}]}],
-    3:[{h:"Family Gift",x:"Malik's grandparents gave him £80 for doing well at work!",q:"How much money does he have in his current account now?",m:"input",ci:-1,cat:"",opts:[{d:"MI",c:80,t:"B",w:[1,0,1]}]},{h:"Food Bank Donation",x:"Malik wants to contribute to his local food bank's collection drive.",q:"How much should he donate?",m:"tiles",ci:-1,cat:"W",opts:[{d:"Nothing",c:0,t:"W",w:[-1,0,-1]},{d:"Small (£5)",c:-5,t:"W",w:[1,0,0]},{d:"Medium (£15)",c:-15,t:"W",w:[1,0,1]},{d:"Large (£30)",c:-30,t:"W",w:[2,0,1]}]},{h:"Lost Oyster Card",x:"Malik lost his Oyster card with £45 loaded. He needs to buy a replacement.",q:"How much money does he have in his current account now?",m:"input",ci:-1,cat:"N",opts:[{d:"MI",c:-45,t:"N",w:[0,0,-1]}]}]},
+// Context: varies per character, scalar of moStart
+const CTX_S={
+  Malik:{setup:0.068,ev1:0.024,ev2:0.030,ot:[0,0.032,0.058,0.095],uhoh:[0.024,0.055],bonus:0.044,charity:[0.005,0.012,0.022,0.042],unex:0.032},
+  Sofia:{setup:0.064,ev1:0.022,ev2:0.028,ot:[0,0.028,0.052,0.085],uhoh:[0.022,0.052],bonus:0.040,charity:[0.005,0.012,0.020,0.038],unex:0.030},
+  Ava:{setup:0.066,ev1:0.024,ev2:0.030,ot:[0,0.030,0.055,0.090],uhoh:[0.024,0.054],bonus:0.042,charity:[0.005,0.012,0.022,0.040],unex:0.032},
+  Jordan:{setup:0.072,ev1:0.026,ev2:0.032,ot:[0,0.035,0.062,0.100],uhoh:[0.026,0.058],bonus:0.048,charity:[0.006,0.014,0.025,0.045],unex:0.035},
 };
+const CTX_GEN=(ch,mo,ms)=>{
+  const r=v=>Math.round(Math.abs(v));const cs=CTX_S[ch];
+  const p=C[ch].g==="M"?["he","his","him"]:["she","her","her"];
+  const setup=r(cs.setup*ms);const ev1=r(cs.ev1*ms);const ev2=r(cs.ev2*ms);
+  const ot=cs.ot.map(s=>r(s*ms));const uhT=r(cs.uhoh[0]*ms);const uhR=r(cs.uhoh[1]*ms);
+  const bon=r(cs.bonus*ms);const char=cs.charity.map(s=>r(s*ms));const unex=r(cs.unex*ms);
+  const si={Malik:[["Desk",r(setup*0.40)],["Office Chair",r(setup*0.30)],["Desk Lamp",r(setup*0.13)],["Shelf Unit",r(setup*0.17)]],
+    Sofia:[["Bedside Table",r(setup*0.24)],["Kitchen Set",r(setup*0.34)],["Towels & Bedding",r(setup*0.28)],["Cleaning Supplies",r(setup*0.14)]],
+    Ava:[["Wardrobe",r(setup*0.28)],["Bedframe",r(setup*0.26)],["Desk",r(setup*0.18)],["Mirror Cabinet",r(setup*0.14)],["Rug",r(setup*0.14)]],
+    Jordan:[["Standing Desk",r(setup*0.38)],["Ergonomic Chair",r(setup*0.29)],["Monitor",r(setup*0.21)],["Keyboard Set",r(setup*0.07)],["Desk Lamp",r(setup*0.05)]]};
+  const items=si[ch];const tot=items.reduce((a,b)=>a+b[1],0);
+  const sH={Malik:"Room Setup",Sofia:"Flat Essentials",Ava:"Moving In",Jordan:"Home Office"};
+  const sX={Malik:"Malik wants to set up a workspace in his room.",Sofia:"Sofia needs some essentials for her new flat.",Ava:"Ava needs furniture for her new flat.",Jordan:"Jordan needs a home office for remote work."};
+  const otD={Malik:["0 shifts","1 shift","2 shifts","3 shifts"],Sofia:["0 hours","5 hours","10 hours","15 hours"],Ava:["0 hours","8 hours","12 hours","16 hours"],Jordan:["0 weekends","1 weekend","2 weekends","3 weekends"]};
+  const otH={Malik:"Weekend Shifts",Sofia:"Extra Hours",Ava:"Overtime",Jordan:"Freelance Work"};
+  const otX={Malik:"Extra weekend shifts available at \u00a3"+ot[1]+" each.",Sofia:"Overtime available at \u00a3"+Math.round(ot[1]/5*12)+"/hour.",Ava:"Overtime at \u00a3"+Math.round(ot[1]/8*35)+"/hour.",Jordan:"Weekend consulting at \u00a3"+ot[1]+"/weekend."};
+  const uhD={Malik:["Patch screen","Buy refurbished"],Sofia:["Temporary fix","Replace it"],Ava:["Temporary fix","Replace it"],Jordan:["Minimum repair","Full replacement"]};
+  const uhX={Malik:"phone screen has cracked badly \u2014 on its last legs.",Sofia:"oven has stopped working \u2014 a patch won't hold.",Ava:"washing machine has broken \u2014 beyond simple repair.",Jordan:"car failed its MOT \u2014 a basic patch won't last."};
+  const ev1D={Malik:["Mate's Birthday","A group gift and night out"],Sofia:["Leaving Gift","A team leaving collection"],Ava:["Birthday Gift","A present and meal for a friend's birthday"],Jordan:["Conference","A conference entry, travel and dinner"]};
+  const ev2D={Malik:["Day Festival","A one-day music festival ticket"],Sofia:["Brunch","Brunch and cinema with friends"],Ava:["Concert","VIP concert tickets and dinner"],Jordan:["Team Dinner","A team celebration dinner"]};
+  const bonD={Malik:["Family Gift",ch+"'s grandparents gave "+p[2]+" \u00a3"+bon+" for doing well!"],Sofia:["Referral Bonus",ch+" earned a \u00a3"+bon+" referral bonus!"],Ava:["Client Tip",ch+" received a \u00a3"+bon+" tip from a customer!"],Jordan:["Quarterly Bonus",ch+" received a \u00a3"+bon+" performance bonus!"]};
+  const charD={Malik:["Food Bank","a local food bank donation"],Sofia:["Charity 5K","a charity run entry"],Ava:["Charity","a charity donation"],Jordan:["Charity Gala","a charity gala"]};
+  const charL=char.map((c,i)=>{const labels={Malik:["Small (\u00a3"+c+")","Regular (\u00a3"+c+")","Generous (\u00a3"+c+")","Large (\u00a3"+c+")"],Sofia:["Entry (\u00a3"+c+")","+ small (\u00a3"+c+")","+ medium (\u00a3"+c+")","+ large (\u00a3"+c+")"],Ava:["Small (\u00a3"+c+")","Medium (\u00a3"+c+")","Generous (\u00a3"+c+")","Large (\u00a3"+c+")"],Jordan:["Small (\u00a3"+c+")","Medium (\u00a3"+c+")","Generous (\u00a3"+c+")","Large (\u00a3"+c+")"]};return labels[ch][i];});
+  const unexD={Malik:["Lost Oyster Card","Malik lost his Oyster card. A replacement costs \u00a3"+Math.round(unex*0.33)+" and he needs to top up \u00a3"+Math.round(unex*0.67)+"."],Sofia:["Cracked Laptop","Sofia cracked her laptop screen. Repair costs \u00a3"+unex+"."],Ava:["Lost Phone","Ava lost her phone \u2014 no insurance. Replacement costs \u00a3"+unex+"."],Jordan:["Parking Fine","Jordan got a parking fine of \u00a3"+unex+"."]};
+  if(mo===1)return[{h:sH[ch],x:sX[ch],q:"Using the costs below, how much does "+p[0]+" have to set aside?",m:"bubbles",ci:-1,cat:"N",items:items,opts:[{d:"MI",c:-tot,t:"N",w:[0,0,0]}]}];
+  if(mo===2)return[{h:ev1D[ch][0],x:ev1D[ch][1]+" costs \u00a3"+ev1+".",q:"How much is left in "+p[1]+" current account afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-ev1,t:"W",w:[1,0,1]}]},{h:ev2D[ch][0],x:ev2D[ch][1]+" costs \u00a3"+ev2+".",q:"How much is left afterwards?",m:"input",ci:-1,cat:"W",opts:[{d:"MI",c:-ev2,t:"W",w:[2,0,2]}]},{h:otH[ch],x:otX[ch],q:ch==="Jordan"?"How many weekends?":"How many "+(ch==="Malik"?"shifts":"hours")+"?",m:"tiles",ci:-1,cat:"",opts:otD[ch].map((d,i)=>({d,c:ot[i],t:"B",w:[[1,0,1],[0,-1,0],[-1,-2,-1],[-2,-3,-2]][i]}))},{h:"Uh Oh!",x:ch+"'s "+uhX[ch],q:uhD[ch][0]+" or "+uhD[ch][1].toLowerCase()+"?",m:"tiles_correct",ci:1,cat:"N",opts:[{d:uhD[ch][0],c:-uhT,t:"N",w:[0,0,-1]},{d:uhD[ch][1],c:-uhR,t:"N",w:[0,0,0]}]}];
+  if(mo===3)return[{h:bonD[ch][0],x:bonD[ch][1],q:"How much in "+p[1]+" current account now?",m:"input",ci:-1,cat:"",opts:[{d:"MI",c:bon,t:"B",w:[0,0,1]}]},{h:charD[ch][0],x:ch+" wants to contribute to "+charD[ch][1]+".",q:"How much?",m:"tiles",ci:-1,cat:"W",opts:charL.map((d,i)=>({d,c:-char[i],t:"W",w:[[1,0,0],[1,0,1],[2,0,1],[2,0,2]][i]}))},{h:unexD[ch][0],x:unexD[ch][1],q:"How much in "+p[1]+" current account now?",m:"input",ci:-1,cat:"N",opts:[{d:"MI",c:-unex,t:"N",w:[0,0,-1]}]}];
+  return[];
+};
+
 
 const fmt=n=>"£"+Math.abs(Math.round(n)).toLocaleString();
 const clamp=(v,lo=0,hi=5)=>Math.max(lo,Math.min(hi,Math.round(v)));
@@ -265,9 +289,112 @@ function ProgressBar({mo,qStep,totalQs,color}){
   </div>);
 }
 
+
+
+function GameMap({ch,mo,qStep,questions,phase,onClose,onRestart,onMute,muted}){
+  const cc=ch?C[ch].c:"#888";
+  const isFinal=phase==="final"||phase==="monthSummary";
+  const qLabels=questions.map(q=>{if(q.type==="bills")return"Paying Bills";if(q.type==="transport")return"Getting to Work";if(q.type==="subs")return"Subs & Activities";if(q.type==="ctx")return q.data.h;return"Question";});
+  const sections=[];
+  for(let m=0;m<3;m++){
+    if(phase==="final"){sections.push({t:"Month "+(m+1),items:[{label:"Completed",done:true,cur:false}]});continue;}
+    if(m<mo-1){sections.push({t:"Month "+(m+1),items:[{label:"Completed",done:true,cur:false}]});}
+    else if(m===mo-1&&phase==="rolloverDonut"){
+      const items=[{label:"Budget Split",done:false,cur:true}];
+      qLabels.forEach(l=>items.push({label:l,done:false,cur:false}));
+      items.push({label:"Savings Transfer",done:false,cur:false});items.push({label:"Month Summary",done:false,cur:false});
+      sections.push({t:"Month "+(m+1),items});
+    }else if(m===mo-1&&phase==="question"){
+      const items=[];
+      if(mo>1){items.push({label:"Budget Split",done:true,cur:false});}
+      qLabels.forEach((l,i)=>items.push({label:l,done:i<qStep,cur:i===qStep}));
+      items.push({label:"Savings Transfer",done:false,cur:false});items.push({label:"Month Summary",done:false,cur:false});
+      sections.push({t:"Month "+(m+1),items});
+    }else if(m===mo-1&&phase==="savingsTransfer"){
+      const items=[];
+      if(mo>1){items.push({label:"Budget Split",done:true,cur:false});}
+      qLabels.forEach(l=>items.push({label:l,done:true,cur:false}));
+      items.push({label:"Savings Transfer",done:false,cur:true});items.push({label:"Month Summary",done:false,cur:false});
+      sections.push({t:"Month "+(m+1),items});
+    }else if(m===mo-1&&phase==="monthSummary"){
+      const items=[];
+      if(mo>1){items.push({label:"Budget Split",done:true,cur:false});}
+      qLabels.forEach(l=>items.push({label:l,done:true,cur:false}));
+      items.push({label:"Savings Transfer",done:true,cur:false});items.push({label:"Month Summary",done:false,cur:true});
+      sections.push({t:"Month "+(m+1),items});
+    }else{sections.push({t:"Month "+(m+1),items:[]});}
+  }
+  return(<div onClick={e=>{if(e.target===e.currentTarget)onClose();}} style={{position:"fixed",top:0,left:0,right:0,bottom:0,zIndex:60,background:"rgba(0,0,0,0.3)"}}>
+    <div style={{position:"absolute",top:0,left:0,bottom:0,width:270,background:"#fff",boxShadow:"4px 0 20px rgba(0,0,0,0.2)",display:"flex",flexDirection:"column",overflowY:"auto",animation:"slideInLeft 0.25s ease"}}>
+    <div style={{padding:"14px 14px 8px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #eee"}}>
+      <span style={{fontWeight:800,fontSize:15}}>Menu</span>
+      <button onClick={onClose} style={{background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#888"}}>✕</button></div>
+    <div style={{padding:"6px 14px",display:"flex",gap:6}}>
+      <button onClick={onMute} style={{background:"#f0f0f0",border:"1px solid #ddd",borderRadius:8,padding:"5px 10px",fontSize:13,cursor:"pointer"}}>{muted?"🔇":"🔊"}</button>
+      <button onClick={onRestart} style={{background:"#f0f0f0",border:"1px solid #ddd",borderRadius:8,padding:"5px 10px",fontSize:11,cursor:"pointer",fontWeight:600,color:"#c62828"}}>↻ Restart</button></div>
+    <div style={{padding:"10px 14px",flex:1}}>
+      {sections.map((sec,si)=><div key={si} style={{marginBottom:14}}>
+        <div style={{fontWeight:800,fontSize:12,color:sec.items.length>0&&sec.items[0].label==="Completed"?"#4CAF50":si===mo-1?cc:"#bbb",marginBottom:5}}>{sec.items.length>0&&sec.items[0].label==="Completed"?"✓ ":""}{sec.t}</div>
+        {sec.items.map((it,ii)=><div key={ii} style={{display:"flex",alignItems:"center",gap:7,marginBottom:3,paddingLeft:6,borderLeft:"2px solid "+(it.done?cc:it.cur?cc:"#ddd")}}>
+          <div style={{width:7,height:7,borderRadius:4,background:it.done?"#4CAF50":it.cur?cc:"#ddd",flexShrink:0}}/>
+          <span style={{fontSize:10,color:it.done?"#333":it.cur?cc:"#aaa",fontWeight:it.cur?700:400}}>{it.label}</span>
+        </div>)}</div>)}</div></div></div>);}
+
+function Statement({ch,txns,ca,onClose}){
+  const cc=C[ch].c;const [exp,setExp]=useState({});
+  const toggle=k=>setExp(p=>({...p,[k]:!p[k]}));
+  const collapseAll=()=>setExp({});
+  // Group by month (reversed), then by group field (in order)
+  const byMo={};txns.forEach(t=>{if(!byMo[t.mo])byMo[t.mo]=[];byMo[t.mo].push(t);});
+  const months=Object.keys(byMo).sort((a,b)=>b-a);
+  const getGroups=items=>{const seen=[];const groups={};
+    items.sort((a,b)=>(a.order||0)-(b.order||0)).forEach(t=>{
+      const g=t.group||t.label;if(!groups[g]){groups[g]=[];seen.push(g);}groups[g].push(t);});
+    return seen.reverse().map(g=>({name:g,items:groups[g]}));};
+  return(<div onClick={e=>{if(e.target===e.currentTarget)onClose();}} style={{position:"fixed",top:0,left:0,right:0,bottom:0,zIndex:80,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,0.5)"}}>
+    <div style={{background:"#fff",borderRadius:20,width:420,maxHeight:"80vh",display:"flex",flexDirection:"column",animation:"popIn 0.2s ease",position:"relative"}}>
+      <div style={{padding:"16px 16px 10px",borderBottom:"1px solid #eee",textAlign:"center",position:"relative"}}>
+        <div style={{fontSize:12,color:"#888"}}>{ch}'s Current Account</div>
+        <div style={{fontSize:28,fontWeight:900,color:cc}}>{fmt(ca)}</div>
+        <button onClick={onClose} style={{position:"absolute",right:12,top:10,background:"none",border:"none",fontSize:18,cursor:"pointer",color:"#888"}}>✕</button>
+        <button onClick={collapseAll} style={{position:"absolute",left:12,top:14,background:"#f0f0f0",border:"1px solid #ddd",borderRadius:6,padding:"3px 8px",fontSize:9,cursor:"pointer",color:"#666"}}>Collapse all</button>
+      </div>
+      <div style={{flex:1,overflowY:"auto",padding:"0 14px 14px"}}>
+        {months.map(m=>{const items=byMo[m];
+          const totalIn=items.filter(t=>t.amount>0).reduce((a,t)=>a+t.amount,0);
+          const totalOut=items.filter(t=>t.amount<0).reduce((a,t)=>a+Math.abs(t.amount),0);
+          const groups=getGroups(items);
+          return <div key={m}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0 5px",borderBottom:"1px solid #eee"}}>
+              <span style={{fontWeight:700,fontSize:13,color:cc}}>Month {m}</span>
+              <div style={{display:"flex",gap:10,fontSize:10}}>
+                <span style={{color:"#2E7D32",fontWeight:600}}>In: {fmt(totalIn)}</span>
+                <span style={{color:"#c62828",fontWeight:600}}>Out: {fmt(totalOut)}</span></div></div>
+            {groups.map(grp=>{const key=m+"-"+grp.name;const isOpen=exp[key]===true;
+              const grpTotal=grp.items.reduce((a,t)=>a+t.amount,0);
+              const lastBal=grp.items[grp.items.length-1].balance;
+              return <div key={key}>
+                <div onClick={()=>toggle(key)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 0",cursor:"pointer",borderBottom:"1px solid #f0f0f0"}}>
+                  <span style={{fontSize:11,fontWeight:600,color:"#444"}}>{isOpen?"▾":"▸"} {grp.name} ({grp.items.length})</span>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <span style={{fontSize:11,fontWeight:700,color:grpTotal<0?"#c62828":"#2E7D32"}}>{grpTotal<0?"-":"+"}{fmt(Math.abs(grpTotal))}</span>
+                    <span style={{fontSize:9,color:"#aaa"}}>{fmt(lastBal)}</span></div></div>
+                <div style={{maxHeight:isOpen?grp.items.length*32+10:0,overflow:"hidden",transition:"max-height 0.3s ease"}}>
+                  {[...grp.items].reverse().map((t,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"4px 0 4px 14px",borderBottom:"1px solid #fafafa",animation:isOpen?"fadeSlideIn 0.2s ease "+i*0.03+"s both":"none"}}>
+                    <span style={{fontSize:10,color:"#666"}}>{t.label}</span>
+                    <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                      <span style={{fontSize:10,fontWeight:600,color:t.amount<0?"#c62828":"#2E7D32"}}>{t.amount<0?"-":"+"}{fmt(Math.abs(t.amount))}</span>
+                      <span style={{fontSize:9,color:"#bbb",minWidth:50,textAlign:"right"}}>{fmt(t.balance)}</span></div>
+                  </div>)}</div>
+              </div>;})}
+          </div>;
+        })}
+        {txns.length===0&&<div style={{padding:16,textAlign:"center",color:"#999",fontSize:12}}>No transactions yet</div>}
+      </div></div></div>);}
+
 // ══════════ DASHBOARD ══════════
-function Dash({ch,mo,ca,sav,ns,ws,soc,hlt,hap,sal,bon,qNum,qTotal}){
-  const es=sal+bon;
+function Dash({ch,mo,ca,sav,ns,ws,soc,hlt,hap,moStart,bon,qNum,qTotal,onStmt}){
+  const es=moStart+bon;
   return(<div>
     <ProgressBar mo={mo} qStep={qNum-1} totalQs={qTotal} color={C[ch].c}/>
     <div style={{display:"flex",gap:6,marginBottom:10}}>
@@ -279,7 +406,9 @@ function Dash({ch,mo,ca,sav,ns,ws,soc,hlt,hap,sal,bon,qNum,qTotal}){
         <div style={{fontWeight:700,fontSize:14,marginBottom:1}}>{ch}'s Finances</div>
         <div style={{fontSize:10,color:"#555",marginBottom:8}}>Track spending against 50-30-20.</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-          <div style={{background:C[ch].c,borderRadius:8,padding:8,color:"#fff"}}><div style={{fontSize:9,opacity:.8}}>Current Account</div><div style={{fontSize:18,fontWeight:800}}><AnimNum value={ca}/></div></div>
+          <div onClick={onStmt} style={{background:C[ch].c,borderRadius:8,padding:8,color:"#fff",cursor:"pointer",position:"relative"}}>
+            <div style={{fontSize:9,opacity:.8}}>Current Account</div><div style={{fontSize:18,fontWeight:800}}><AnimNum value={ca}/></div>
+            <span style={{position:"absolute",top:5,right:6,fontSize:14,opacity:0.8}}>ℹ️</span></div>
           <div style={{background:"#fff",borderRadius:8,padding:8,border:"1px solid #bbb"}}><div style={{fontSize:9,color:"#e65100"}}>Needs Spend</div><div style={{fontSize:18,fontWeight:800,color:"#e65100"}}><AnimNum value={ns}/></div></div>
           <div style={{background:"#fff",borderRadius:8,padding:8,border:"1px solid #bbb"}}><div style={{fontSize:9,color:"#1565c0"}}>Savings</div><div style={{fontSize:18,fontWeight:800,color:"#1565c0"}}><AnimNum value={sav}/></div></div>
           <div style={{background:"#fff",borderRadius:8,padding:8,border:"1px solid #bbb"}}><div style={{fontSize:9,color:"#7B1FA2"}}>Wants Spend</div><div style={{fontSize:18,fontWeight:800,color:"#7B1FA2"}}><AnimNum value={ws}/></div></div>
@@ -296,16 +425,17 @@ function Dash({ch,mo,ca,sav,ns,ws,soc,hlt,hap,sal,bon,qNum,qTotal}){
     </div>
     <div style={{display:"flex",gap:6,marginBottom:14,justifyContent:"center",alignItems:"center"}}>
       <span style={{fontSize:11,color:"#888",fontWeight:600}}>50/30/20 splits →</span>
-      <span style={{background:"#ef5350",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Needs: {fmt(Math.round(es*.5))}</span>
-      <span style={{background:"#7B1FA2",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Wants: {fmt(Math.round(es*.3))}</span>
-      <span style={{background:"#1976D2",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Savings: {fmt(Math.round(es*.2))}</span>
+      <span style={{background:"#ef5350",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Needs: <AnimNum value={Math.round(es*.5)}/></span>
+      <span style={{background:"#7B1FA2",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Wants: <AnimNum value={Math.round(es*.3)}/></span>
+      <span style={{background:"#1976D2",color:"#fff",padding:"3px 12px",borderRadius:16,fontSize:11,fontWeight:600}}>Savings: <AnimNum value={Math.round(es*.2)}/></span>
     </div>
   </div>);
 }
 
-function Tile({opt,sel,onClick,cc}){
+function Tile({opt,sel,onClick,cc,locked,badge}){
   const isExp=opt.c<0;
-  return(<div onClick={onClick} style={{background:sel?"#d6eaf8":"#eee",borderRadius:12,padding:11,cursor:"pointer",border:sel?"3px solid "+cc:"3px solid transparent",transition:"all 0.15s"}}>
+  return(<div onClick={locked?undefined:onClick} style={{background:locked?"#e0e0e0":sel?"#d6eaf8":"#eee",borderRadius:12,padding:11,cursor:locked?"not-allowed":"pointer",border:sel?"3px solid "+cc:"3px solid transparent",transition:"all 0.15s",opacity:locked?0.6:1,position:"relative"}}>
+    {badge&&<span style={{position:"absolute",top:3,right:5,fontSize:8,color:"#888",fontWeight:600,background:"#f5f5f5",padding:"1px 4px",borderRadius:5}}>{badge}</span>}
     <div style={{fontWeight:700,fontSize:13,marginBottom:5}}>{opt.d}</div>
     <div style={{display:"flex",gap:3,alignItems:"center",flexWrap:"wrap"}}>
       <span style={{background:opt.c===0?"#9e9e9e":isExp?"#e65100":opt.c>0?"#2E7D32":"#9e9e9e",color:"#fff",padding:"2px 8px",borderRadius:10,fontSize:10,fontWeight:600}}>
@@ -324,37 +454,40 @@ function BudgetGame(){
   const [soc,setSoc]=useState(4);const [hlt,setHlt]=useState(4);const [hap,setHap]=useState(4);
   const [bon,setBon]=useState(0);const [inp,setInp]=useState("");const [err,setErr]=useState("");
   const [selSubs,setSelSubs]=useState([]);const [selTr,setSelTr]=useState(-1);
-  const [prevSubs,setPrevSubs]=useState([]);const [prevTr,setPrevTr]=useState(-1);
+  const [prevTr,setPrevTr]=useState(-1);
   const [donut,setDonut]=useState({n:"",w:"",s:""});const [showCalc,setShowCalc]=useState(false);
   const [selTile,setSelTile]=useState(-1);const [transAmt,setTransAmt]=useState("");
   const [tNeeds,setTNeeds]=useState(0);const [tWants,setTWants]=useState(0);const [tBon,setTBon]=useState(0);
-  const [mHist,setMHist]=useState([]);const [attempts,setAttempts]=useState(0);
-  const [snapshots,setSnapshots]=useState([]);const [lastTransfer,setLastTransfer]=useState(0);
+  const [mHist,setMHist]=useState([]);const [attempts,setAttempts]=useState(0);const [moStart,setMoStart]=useState(0);
+  const [snapshots,setSnapshots]=useState([]);const [lockedSubs,setLockedSubs]=useState([]);const [prevActs,setPrevActs]=useState([]);
+  const [showMap,setShowMap]=useState(false);const [showStmt,setShowStmt]=useState(false);const [transactions,setTransactions]=useState([]);
   const [timerStarted,setTimerStarted]=useState(false);const [timerSecs,setTimerSecs]=useState(0);
   const [muted,setMuted]=useState(false);const [qAnim,setQAnim]=useState("slideInRight");
   useEffect(()=>{if(!timerStarted)return;const i=setInterval(()=>setTimerSecs(p=>p+1),1000);return()=>clearInterval(i);},[timerStarted]);
 
   const sal=ch?C[ch].s:0;
-  const saveSnap=()=>{setSnapshots(p=>[...p,{ca,sav,ns,ws,soc,hlt,hap,bon,selSubs:[...selSubs],selTr,selTile,inp,qStep,mo,phase,tNeeds,tWants,tBon,prevSubs:[...prevSubs],prevTr}]);};
+  const addTx=(label,amount,balance,group)=>setTransactions(p=>[...p,{mo,label,amount,balance,group:group||label,order:p.length}]);
+  const saveSnap=()=>{setSnapshots(p=>[...p,{ca,sav,ns,ws,soc,hlt,hap,bon,selSubs:[...selSubs],selTr,selTile,inp,qStep,mo,phase,tNeeds,tWants,tBon,lockedSubs:[...lockedSubs],prevActs:[...prevActs],prevTr,transactions:[...transactions],moStart}]);};
   const goBack=()=>{if(snapshots.length===0)return;const s=snapshots[snapshots.length-1];
     setCa(s.ca);setSav(s.sav);setNs(s.ns);setWs(s.ws);setSoc(s.soc);setHlt(s.hlt);setHap(s.hap);setBon(s.bon);
     setSelSubs(s.selSubs);setSelTr(s.selTr);setSelTile(s.selTile);setInp(s.inp||"");setQStep(s.qStep);setMo(s.mo);
-    setPhase(s.phase);setTNeeds(s.tNeeds);setTWants(s.tWants);setTBon(s.tBon);setPrevSubs(s.prevSubs||[]);setPrevTr(s.prevTr>=0?s.prevTr:-1);
+    setPhase(s.phase);setTNeeds(s.tNeeds);setTWants(s.tWants);setTBon(s.tBon);setLockedSubs(s.lockedSubs||[]);setPrevActs(s.prevActs||[]);setPrevTr(s.prevTr>=0?s.prevTr:-1);setTransactions(s.transactions||[]);setMoStart(s.moStart||0);setMoStart(s.moStart||0);
     setErr("");setAttempts(0);setSnapshots(p=>p.slice(0,-1));};
 
   const getQs=useCallback(()=>{if(!ch)return[];
     const qs=[{type:"bills"},{type:"transport"}];
-    (CTX[ch][mo]||[]).forEach((cq,i)=>qs.push({type:"ctx",data:cq,idx:i}));
-    qs.push({type:"subs"});return qs;},[ch,mo]);
+    (CTX_GEN(ch,mo,moStart)||[]).forEach((cq,i)=>qs.push({type:"ctx",data:cq,idx:i}));
+    qs.push({type:"subs"});return qs;},[ch,mo,moStart]);
   const questions=useMemo(()=>getQs(),[getQs]);
   const currentQ=questions[qStep];
-  const billTotal=ch?B[ch][mo-1].reduce((a,b)=>a+b,0):0;
+  const subCosts=ch?getSC(sal):[];const transCosts=ch?getTC(ch,sal):[];
+  const billArr=ch?getBills(mo,moStart||sal):[];const billTotal=billArr.reduce((a,b)=>a+b,0);
   const setErrSfx=msg=>{SFX.wrong();setErr(msg);};
   const toggleMute=()=>{const m=!muted;setMuted(m);SFX.setMuted(m);};
 
   const restart=()=>{setPhase("intro");setCh(null);setMo(1);setQStep(0);setCa(0);setSav(0);setNs(0);setWs(0);
     setSoc(4);setHlt(4);setHap(4);setBon(0);setTNeeds(0);setTWants(0);setTBon(0);setMHist([]);
-    setPrevSubs([]);setPrevTr(-1);setDonut({n:"",w:"",s:""});setInp("");setErr("");setSelTile(-1);setAttempts(0);setSnapshots([]);setTimerStarted(false);setTimerSecs(0);};
+    setLockedSubs([]);setPrevActs([]);setPrevTr(-1);setTransactions([]);setShowMap(false);setMoStart(0);setDonut({n:"",w:"",s:""});setInp("");setErr("");setSelTile(-1);setAttempts(0);setSnapshots([]);setTimerStarted(false);setTimerSecs(0);};
 
   const submitDonut=()=>{SFX.click();
     const n=parseFloat(donut.n),w=parseFloat(donut.w),s=parseFloat(donut.s);
@@ -363,7 +496,26 @@ function BudgetGame(){
     if(Math.abs(Math.round(n)-Math.round(sal*.5))>3){setErrSfx("Needs should be 50% of "+fmt(sal));return;}
     if(Math.abs(Math.round(w)-Math.round(sal*.3))>3){setErrSfx("Wants should be 30% of "+fmt(sal));return;}
     if(Math.abs(Math.round(s)-Math.round(sal*.2))>3){setErrSfx("Savings should be 20% of "+fmt(sal));return;}
-    setErr("");setCa(sal);setMo(1);setQStep(0);setNs(0);setWs(0);setBon(0);setAttempts(0);setSnapshots([]);setPhase("question");};
+    setErr("");setCa(sal);setMoStart(sal);setMo(1);setQStep(0);setNs(0);setWs(0);setBon(0);setAttempts(0);setSnapshots([]);
+    setTransactions([{mo:1,label:"Salary",amount:sal,balance:sal,group:"Income",order:0}]);setPhase("question");};
+
+  const submitRolloverDonut=()=>{SFX.click();
+    const total=moStart;
+    const n=parseFloat(donut.n),w=parseFloat(donut.w),s=parseFloat(donut.s);
+    if(isNaN(n)||isNaN(w)||isNaN(s)){setErrSfx("Please fill in all three amounts.");return;}
+    if(Math.abs(Math.round(n+w+s)-total)>1){setErrSfx("Must add up to "+fmt(total));return;}
+    if(Math.abs(Math.round(n)-Math.round(total*.5))>3){setErrSfx("Needs should be 50% of "+fmt(total));return;}
+    if(Math.abs(Math.round(w)-Math.round(total*.3))>3){setErrSfx("Wants should be 30% of "+fmt(total));return;}
+    if(Math.abs(Math.round(s)-Math.round(total*.2))>3){setErrSfx("Savings should be 20% of "+fmt(total));return;}
+    setErr("");
+    // Auto-deduct locked subs
+    let newCa=total;let lc=0;
+    lockedSubs.forEach(i=>{lc+=getSC(sal)[i];});newCa-=lc;
+    setTransactions(p=>{let ord=p.length;const txs=[];let bal=total;
+      lockedSubs.forEach(i=>{const c=getSC(sal)[i];bal-=c;txs.push({mo,label:getSS(ch,i),amount:-c,balance:bal,group:"Subscriptions (auto)",order:ord++});});
+      return[...p,...txs];});
+    setCa(newCa);setWs(lc);
+    setPhase("question");};
 
   const applyWB=w=>{setSoc(p=>clamp(p+w[0]));setHlt(p=>clamp(p+w[1]));setHap(p=>clamp(p+w[2]));};
 
@@ -371,7 +523,7 @@ function BudgetGame(){
     SFX.correct();
     setQAnim("x");setTimeout(()=>setQAnim("slideInRight"),50);
     if(qStep+1<questions.length){const nq=questions[qStep+1];setQStep(qStep+1);setInp("");setErr("");setSelTile(-1);setAttempts(0);
-      if(nq.type==="subs")setSelSubs(prevSubs.length>0?[...prevSubs]:[]);
+      if(nq.type==="subs")setSelSubs([...new Set([...lockedSubs,...prevActs])]);
       if(nq.type==="transport")setSelTr(prevTr>=0?prevTr:-1);
     }else{setErr("");setTransAmt("");setPhase("savingsTransfer");}};
 
@@ -381,64 +533,93 @@ function BudgetGame(){
       const val=parseFloat(inp);
       if(isNaN(val)||Math.round(val)!==billTotal){if(attempts>=1){setInp(String(billTotal));setErrSfx("The correct answer is "+fmt(billTotal)+". Press Submit.");setAttempts(a=>a+1);return;}
         setErrSfx("Not right — try adding up the bills again!");setAttempts(a=>a+1);return;}
-      SFX.coinSpend();setCa(p=>p-billTotal);setNs(p=>p+billTotal);setInp("");advance();}
+      SFX.coinSpend();const newBal=ca-billTotal;setCa(newBal);setNs(p=>p+billTotal);
+      setTransactions(p=>{let bal=ca;const items=billArr.map((v,i)=>{bal-=v;return{mo,label:BN[i],amount:-v,balance:bal,group:"Paying Bills",order:p.length+i};});return[...p,...items];});
+      setInp("");advance();}
     else if(currentQ.type==="transport"){
       if(selTr<0){setErrSfx("Please select a transport option.");return;}
-      const cost=TC[ch][selTr];if(cost>0)SFX.coinSpend();
-      setCa(p=>p-cost);setNs(p=>p+cost);applyWB(TW[ch][selTr]);setPrevTr(selTr);advance();}
+      const cost=transCosts[selTr];if(cost>0)SFX.coinSpend();
+      const nb=ca-cost;setCa(nb);setNs(p=>p+cost);if(cost>0)addTx(getTN(ch,selTr),-cost,nb,"Getting to Work");applyWB(TW[ch][selTr]);setPrevTr(selTr);advance();}
     else if(currentQ.type==="subs"){
-      if(selSubs.length<3){setErrSfx("Please select at least 3.");return;}
-      let tc=0;selSubs.forEach(i=>{tc+=SC[ch][i];});
-      if(tc>ca){setErrSfx("Total ("+fmt(tc)+") exceeds balance ("+fmt(ca)+"). Deselect some.");return;}
-      let sw=[0,0,0];selSubs.forEach(i=>{sw[0]+=SW[i][0];sw[1]+=SW[i][1];sw[2]+=SW[i][2];});
-      SFX.coinSpend();setCa(p=>p-tc);setWs(p=>p+tc);applyWB(sw);setPrevSubs([...selSubs]);advance();}
+      const allSel=[...new Set([...lockedSubs,...selSubs])];
+      if(allSel.length<4){setErrSfx("Please select at least 4 items total.");return;}
+      const actSubs=selSubs.filter(i=>!lockedSubs.includes(i));
+      let actCost=0;actSubs.forEach(i=>{actCost+=subCosts[i];});
+      if(actCost>ca){setErrSfx("Activity cost ("+fmt(actCost)+") exceeds balance ("+fmt(ca)+").");return;}
+      let sw=[0,0,0];let nb=ca;
+      actSubs.forEach(i=>{nb-=subCosts[i];});
+      setTransactions(p=>{let bal=ca;const items=actSubs.map((idx,j)=>{bal-=subCosts[idx];return{mo,label:getSS(ch,idx),amount:-subCosts[idx],balance:bal,group:"Subs & Activities",order:p.length+j};});return[...p,...items];});
+      allSel.forEach(i=>{sw[0]+=SW[i][0];sw[1]+=SW[i][1];sw[2]+=SW[i][2];});
+      if(actCost>0)SFX.coinSpend();setCa(nb);setWs(p=>p+actCost);applyWB(sw);
+      const newLocked=[...new Set([...lockedSubs,...selSubs.filter(i=>IS_SUB[i])])];
+      setLockedSubs(newLocked);
+      setPrevActs(selSubs.filter(i=>!IS_SUB[i]));
+      advance();}
     else if(currentQ.type==="ctx"){
       const cq=currentQ.data;
       if(cq.m==="input"||cq.m==="bubbles"){
         const val=parseFloat(inp);const opt=cq.opts[0];
-        let expected=cq.q.toLowerCase().includes("how much is left")||cq.q.toLowerCase().includes("how much money does")?Math.round(ca+opt.c):Math.abs(opt.c);
+        let expected=cq.q.toLowerCase().includes("how much is left")||cq.q.toLowerCase().includes("how much in")||cq.q.toLowerCase().includes("how much money does")?Math.round(ca+opt.c):Math.abs(opt.c);
         if(isNaN(val)||Math.round(val)!==expected){if(attempts>=1){setInp(String(expected));setErrSfx("The answer is "+fmt(expected)+". Press Submit.");setAttempts(a=>a+1);return;}
           setErrSfx("Not quite — try again!");setAttempts(a=>a+1);return;}
-        if(opt.t==="B"){SFX.coinGain();setCa(p=>p+opt.c);setBon(p=>p+opt.c);setTBon(p=>p+opt.c);}
-        else if(opt.t==="N"){SFX.coinSpend();setCa(p=>p+opt.c);setNs(p=>p+Math.abs(opt.c));}
-        else{SFX.coinSpend();setCa(p=>p+opt.c);setWs(p=>p+Math.abs(opt.c));}
-        applyWB(opt.w);setInp("");advance();}
+        const nb=ca+opt.c;
+        if(opt.t==="B"){SFX.coinGain();setCa(nb);setBon(p=>p+opt.c);setTBon(p=>p+opt.c);}
+        else if(opt.t==="N"){SFX.coinSpend();setCa(nb);setNs(p=>p+Math.abs(opt.c));}
+        else{SFX.coinSpend();setCa(nb);setWs(p=>p+Math.abs(opt.c));}
+        addTx(cq.h,opt.c,nb,cq.h);applyWB(opt.w);setInp("");advance();}
       else{if(selTile<0){setErrSfx("Please select an option.");return;}
         if(cq.m==="tiles_correct"&&selTile!==cq.ci){setErrSfx(attempts>=1?"Since this item is at the end of its life, replacing it makes more sense.":"Think carefully — what's the smarter long-term choice?");setAttempts(a=>a+1);return;}
         const opt=cq.opts[selTile];
-        if(opt.t==="B"){SFX.coinGain();setCa(p=>p+opt.c);setBon(p=>p+opt.c);setTBon(p=>p+opt.c);}
-        else if(opt.t==="N"){SFX.coinSpend();setCa(p=>p+opt.c);setNs(p=>p+Math.abs(opt.c));}
-        else{SFX.coinSpend();setCa(p=>p+opt.c);setWs(p=>p+Math.abs(opt.c));}
-        applyWB(opt.w);setSelTile(-1);advance();}}};
+        const nb2=ca+opt.c;
+        if(opt.t==="B"){SFX.coinGain();setCa(nb2);setBon(p=>p+opt.c);setTBon(p=>p+opt.c);}
+        else if(opt.t==="N"){SFX.coinSpend();setCa(nb2);setNs(p=>p+Math.abs(opt.c));}
+        else{SFX.coinSpend();setCa(nb2);setWs(p=>p+Math.abs(opt.c));}
+        addTx(cq.h,opt.c,nb2,cq.h);applyWB(opt.w);setSelTile(-1);advance();}}};
 
-  const submitTransfer=()=>{SFX.click();const isM3=mo===3;
-    const amt=isM3?ca:Math.max(0,transAmt===""?0:Math.round(parseFloat(transAmt)||0));
-    if(!isM3&&amt<0){setErrSfx("Amount cannot be negative.");return;}
-    if(!isM3&&amt>ca+1){setErrSfx("Can't transfer more than "+fmt(ca)+".");return;}
-    const fa=Math.min(Math.max(0,amt),ca);setErr("");setLastTransfer(fa);SFX.coinSpend();
-    setSav(p=>p+fa);setCa(p=>p-fa);
-    setMHist(p=>[...p,{mo,ns,ws,soc:Math.round(soc),hlt:Math.round(hlt),hap:Math.round(hap),bon,transferred:fa}]);
-    setTNeeds(p=>p+ns);setTWants(p=>p+ws);setPhase("monthSummary");};
+  const submitTransfer=()=>{SFX.click();
+    const amt=Math.max(0,transAmt===""?0:Math.round(parseFloat(transAmt)||0));
+    if(amt<0){setErrSfx("Amount cannot be negative.");return;}
+    if(amt>ca+1){setErrSfx("Can't transfer more than "+fmt(ca)+".");return;}
+    const fa=Math.min(Math.max(0,amt),ca);setErr("");SFX.coinSpend();const snb=ca-fa;
+    setSav(p=>p+fa);setCa(snb);if(fa>0)addTx("Savings transfer",-fa,snb,"Savings Transfer");
+    setMHist(p=>[...p,{mo,ns,ws,soc:Math.round(soc),hlt:Math.round(hlt),hap:Math.round(hap),bon,transferred:fa,moStart}]);
+    setTNeeds(p=>p+ns);setTWants(p=>p+ws);setSnapshots([]);setPhase("monthSummary");};
+
 
   const goNext=()=>{SFX.click();if(mo>=3){setPhase("final");return;}
-    setCa(p=>p+sal);setNs(0);setWs(0);setBon(0);setQStep(0);setSelTile(-1);setInp("");setAttempts(0);setMo(mo+1);setPhase("question");};
+    const nextMo=mo+1;const rollover=ca;const startBal=rollover+sal;
+    setMoStart(startBal);setMo(nextMo);setNs(0);setWs(0);setBon(0);setQStep(0);setSelTile(-1);setInp("");setAttempts(0);
+    // Add salary transaction
+    setTransactions(p=>{let ord=p.length;return[...p,{mo:nextMo,label:"Salary",amount:sal,balance:startBal,group:"Income",order:ord}];});
+    if(rollover>0){
+      setDonut({n:"",w:"",s:""});setErr("");setCa(startBal);setPhase("rolloverDonut");
+    }else{
+      // No rollover — auto-deduct locked subs and go to questions
+      let newCa=startBal;let lc=0;
+      lockedSubs.forEach(i=>{lc+=getSC(sal)[i];});newCa-=lc;
+      setTransactions(p=>{let ord=p.length;const txs=[];let bal=startBal;
+        lockedSubs.forEach(i=>{const c=getSC(sal)[i];bal-=c;txs.push({mo:nextMo,label:getSS(ch,i),amount:-c,balance:bal,group:"Subscriptions (auto)",order:ord++});});
+        return[...p,...txs];});
+      setCa(newCa);setWs(lc);
+      setPhase("question");
+    }};
 
   // Phase sounds
   const prevPhaseRef=useRef(phase);
   useEffect(()=>{if(prevPhaseRef.current!==phase){if(phase==="monthSummary")SFX.fanfare();if(phase==="final")setTimeout(()=>{if(won)SFX.win();else SFX.lose();},300);}prevPhaseRef.current=phase;});
 
-  const totalIncome=sal*3+tBon;const fNeeds=tNeeds;const fWants=tWants;const fSav=sav;
+  const totalIncome=mHist.length>0?mHist.reduce((a,h)=>a+(h.moStart||sal)+(h.bon||0),0):(sal*3+tBon);
+  const fNeeds=tNeeds;const fWants=tWants;const fSav=sav;
   const nP=totalIncome>0?fNeeds/totalIncome*100:0;const wP=totalIncome>0?fWants/totalIncome*100:0;const sP=totalIncome>0?fSav/totalIncome*100:0;
-  const nOk=Math.abs(nP-50)<=5;const wOk=Math.abs(wP-30)<=5;const sOk=Math.abs(sP-20)<=5;
+  const nOk=Math.abs(Math.round(nP)-50)<=5;const wOk=Math.abs(Math.round(wP)-30)<=5;const sOk=Math.abs(Math.round(sP)-20)<=5;
   const wbOk=soc>=4&&hlt>=4&&hap>=4;const won=nOk&&wOk&&sOk&&wbOk;
   const transKey=phase+"-"+mo+"-"+qStep;
 
-  const Header=()=>phase!=="intro"?<div style={{position:"fixed",top:0,left:0,right:0,zIndex:40,display:"flex",justifyContent:"flex-end",padding:"8px 16px",gap:10,alignItems:"center"}}>
+  const Header=()=>phase!=="intro"?<div style={{position:"fixed",top:0,left:0,right:0,zIndex:40,display:"flex",justifyContent:"space-between",padding:"8px 16px",alignItems:"center"}}>
+    <button onClick={()=>{SFX.click();setShowMap(true);}} style={{background:"#fff",border:"1px solid #ccc",borderRadius:8,padding:"6px 12px",fontSize:14,cursor:"pointer",boxShadow:"0 2px 8px rgba(0,0,0,0.1)"}}>☰</button>
     <Timer seconds={timerSecs}/>
-    <button onClick={toggleMute} style={{background:"#fff",border:"1px solid #ccc",borderRadius:20,padding:"6px 12px",fontSize:14,cursor:"pointer",boxShadow:"0 2px 8px rgba(0,0,0,0.1)"}}>{muted?"🔇":"🔊"}</button>
-    <button onClick={restart} style={{background:"#fff",border:"1px solid #ccc",borderRadius:20,padding:"6px 16px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#444",boxShadow:"0 2px 8px rgba(0,0,0,0.1)"}}>↻ Restart</button>
   </div>:null;
-  const Back=()=>snapshots.length>0&&phase!=="final"&&phase!=="intro"?<button onClick={()=>{SFX.click();goBack();}} style={{background:"none",border:"none",fontSize:14,cursor:"pointer",color:"#444",marginBottom:10}}>← Back</button>:null;
+  const Back=()=>snapshots.length>0&&phase!=="final"&&phase!=="intro"?<button onClick={()=>{SFX.click();goBack();}} style={{background:"#fff",border:"1px solid #ccc",fontSize:13,cursor:"pointer",color:"#444",padding:"4px 12px",borderRadius:16,position:"sticky",top:44,zIndex:30,boxShadow:"0 1px 4px rgba(0,0,0,0.1)"}}>← Back</button>:null;
   const catPill=cat=>cat?<span style={{background:cat==="N"?"#ef5350":"#7B1FA2",color:"#fff",padding:"2px 10px",borderRadius:10,fontSize:11,fontWeight:600,marginLeft:8}}>{cat==="N"?"Needs":"Wants"}</span>:null;
 
   // ═══ INTRO ═══
@@ -447,10 +628,21 @@ function BudgetGame(){
       <div style={{fontSize:13,letterSpacing:4,textTransform:"uppercase",color:"#e94560",marginBottom:8,fontWeight:700}}>AllChild × Be Shaping the Future</div>
       <h1 style={{fontSize:42,fontWeight:900,marginBottom:8,background:"linear-gradient(90deg,#e94560,#0f3460)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Budget Quest</h1>
       <p style={{fontSize:17,opacity:0.8,marginBottom:32,maxWidth:480}}>Learn to manage your money with the 50-30-20 rule. Balance your budget and wellbeing over 3 months!</p>
-      <button onClick={()=>{SFX.click();setPhase("explainer");setTimerStarted(true);}} style={{background:"#e94560",color:"#fff",border:"none",padding:"14px 48px",borderRadius:30,fontSize:18,fontWeight:700,cursor:"pointer"}}>Start Game</button>
+      <button onClick={()=>{SFX.click();setTimerStarted(true);
+        if(window.innerWidth<768){setPhase("mobile");}else{setPhase("explainer");}
+      }} style={{background:"#e94560",color:"#fff",border:"none",padding:"14px 48px",borderRadius:30,fontSize:18,fontWeight:700,cursor:"pointer"}}>Start Game</button>
     </div>);
 
   // ═══ EXPLAINER ═══
+  // ═══ MOBILE WARNING ═══
+  if(phase==="mobile")return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24,color:"#fff",textAlign:"center"}}>
+      <div style={{fontSize:60,marginBottom:16}}>💻</div>
+      <h2 style={{fontSize:26,fontWeight:800,marginBottom:12}}>Desktop Required</h2>
+      <p style={{fontSize:16,opacity:0.85,maxWidth:400,marginBottom:24}}>Budget Quest is designed for laptops and PCs. Please open this game on a bigger screen for the best experience.</p>
+      <div style={{background:"#e94560",color:"#fff",padding:"12px 32px",borderRadius:20,fontSize:14,fontWeight:600}}>Open on your laptop or school computer</div>
+    </div>);
+
   if(phase==="explainer")return(
     <div key={transKey} style={{animation:"fadeSlideIn 0.4s ease",minHeight:"100vh",background:"#f0f2f5",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24}}>
       <Header/><div style={{maxWidth:600,textAlign:"center"}}><Back/>
@@ -465,7 +657,9 @@ function BudgetGame(){
         <div style={{fontSize:13,color:"#555"}}>After 3 months, spending must be within ±5% of 50-30-20 AND all wellbeing scores must be 4+.</div>
       </div>
       <button onClick={()=>{SFX.click();setPhase("charSelect");}} style={{background:"#1a1a2e",color:"#fff",border:"none",padding:"14px 44px",borderRadius:30,fontSize:17,fontWeight:700,cursor:"pointer"}}>Choose Your Character</button>
-    </div></div>);
+    </div>
+    {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+  </div>);
 
   // ═══ CHARACTER SELECT ═══
   if(phase==="charSelect")return(
@@ -478,7 +672,9 @@ function BudgetGame(){
           <img src={SL[name]} alt={name} style={{height:160,imageRendering:"pixelated",marginBottom:10}}/>
           <div style={{fontWeight:700,fontSize:14,marginBottom:6}}>{name} receives {fmt(C[name].s)} every month.</div>
           <div style={{fontSize:11,color:"#555",textAlign:"left",borderLeft:"3px solid "+C[name].c,paddingLeft:8,whiteSpace:"pre-line"}}>{C[name].d}</div>
-        </div>)}</div></div></div>);
+        </div>)}</div></div>
+    {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+  </div>);
 
   // ═══ DONUT ═══
   if(phase==="donut"){
@@ -515,18 +711,59 @@ function BudgetGame(){
         </div>
       </div></div>
       {showCalc&&<Calc onClose={()=>setShowCalc(false)}/>}
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
     </div>);}
 
-  // ═══ QUESTIONS ═══
+  // ═══ ROLLOVER RECALC ═══
+  if(phase==="rolloverDonut"){
+    const total=moStart;const rollover=total-sal;
+    const nv=parseFloat(donut.n)||0,wv=parseFloat(donut.w)||0,sv=parseFloat(donut.s)||0;const bh=110;
+    return(<div key={"rollover-"+mo} style={{animation:"fadeSlideIn 0.4s ease",minHeight:"100vh",background:"#f0f2f5",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24}}>
+      <Header/>
+      <div style={{background:C[ch].c,color:"#fff",padding:"6px 24px",borderRadius:20,fontWeight:700,marginBottom:14}}>Month {mo} — Recalculate Your Budget</div>
+      <div style={{display:"flex",gap:14,alignItems:"stretch"}}>
+      <div style={{background:"#fff",borderRadius:16,padding:16,display:"flex",alignItems:"center",justifyContent:"center",flex:"0 0 120px"}}>
+        <img src={SL[ch]} alt={ch} style={{height:200,imageRendering:"pixelated"}}/></div>
+      <div style={{background:"#fff",borderRadius:16,padding:22,flex:1,maxWidth:480}}>
+        <p style={{fontWeight:700,fontSize:15,marginBottom:6}}>{ch} has {fmt(total)} this month</p>
+        <div style={{background:"#e3f2fd",borderRadius:8,padding:8,marginBottom:12,fontSize:12,color:"#1565C0"}}>💰 {fmt(sal)} salary + {fmt(rollover)} rolled over from last month</div>
+        <p style={{fontSize:13,color:"#555",marginBottom:12}}>How should {he(ch)} split it using the 50-30-20 rule?</p>
+        <div style={{display:"flex",gap:12,justifyContent:"center",alignItems:"flex-end",height:bh+24,marginBottom:4}}>
+          {[[nv,"#ef5350","Needs"],[wv,"#7B1FA2","Wants"],[sv,"#1976D2","Savings"]].map(([v,col,lab])=>{
+            const h=total>0?Math.max(0,Math.min(bh,v/total*bh)):0;
+            return <div key={lab} style={{display:"flex",flexDirection:"column",alignItems:"center",width:72}}>
+              {v>0&&<div style={{fontSize:10,fontWeight:700,color:col,marginBottom:2}}>{fmt(v)}</div>}
+              <div style={{width:44,height:h,background:col,borderRadius:"5px 5px 0 0",transition:"height 0.2s"}}/>
+              <div style={{fontSize:11,fontWeight:600,marginTop:3}}>{lab}</div></div>;})}
+        </div>
+        <div style={{width:200,height:1,background:"#aaa",margin:"0 auto 12px"}}/>
+        <div style={{display:"flex",gap:10,marginBottom:10}}>
+          {[{l:"Needs (50%)",k:"n",c:"#ef5350"},{l:"Wants (30%)",k:"w",c:"#7B1FA2"},{l:"Savings (20%)",k:"s",c:"#1976D2"}].map(i=>
+            <div key={i.k} style={{flex:1,textAlign:"center"}}><div style={{fontSize:11,fontWeight:600,color:i.c,marginBottom:3}}>{i.l}</div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{marginRight:2}}>£</span>
+                <input type="number" value={donut[i.k]} onChange={e=>{SFX.key();const v=e.target.value;if(v===""||parseFloat(v)<=total)setDonut({...donut,[i.k]:v});}} style={{width:"100%",padding:7,borderRadius:8,border:"2px solid "+i.c,fontSize:14,fontWeight:700,textAlign:"center"}} placeholder="0"/></div></div>)}
+        </div>
+        <p style={{fontSize:11,color:"#777",marginBottom:10}}>Round to the nearest pound. Must add up to {fmt(total)}.</p>
+        {err&&<div style={{background:"#ffebee",color:"#c62828",padding:8,borderRadius:8,fontSize:12,marginBottom:8}}>{err}</div>}
+        <div style={{display:"flex",gap:8}}>
+          <button onClick={submitRolloverDonut} style={{background:C[ch].c,color:"#fff",border:"none",padding:"10px 24px",borderRadius:8,fontWeight:700,cursor:"pointer",flex:1}}>Submit</button>
+          <button onClick={()=>{SFX.open();setShowCalc(!showCalc);}} style={{background:"#555",color:"#fff",border:"none",padding:"10px 16px",borderRadius:8,fontSize:18,cursor:"pointer"}}>🔢</button></div>
+      </div></div>
+      {showCalc&&<Calc onClose={()=>setShowCalc(false)}/>}
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+    </div>);}
+
+    // ═══ QUESTIONS ═══
   if(phase==="question"&&currentQ){
     let qC=null;
     const billColors=["#c62828","#2196F3","#8E24AA","#F9A825","#00897B","#E65100","#1565C0"];
 
     if(currentQ.type==="bills"){
-      const ba=B[ch][mo-1];const mx=Math.max(...ba);const prevBa=mo>1?B[ch][mo-2]:null;
+      const ba=billArr;const mx=Math.max(...ba);const prevBa=mo===3?getBills(2,moStart):null;
       qC=(<div style={{background:"#fff",borderRadius:14,padding:20}}>
         <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>Paying bills{catPill("N")}</h3>
         <p style={{fontSize:13,color:"#555",marginBottom:14}}>{ch} needs to budget for {his(ch)} bills. <strong>Add up the amounts below.</strong></p>
+        {mo===3&&<div style={{background:"#fff3e0",borderRadius:8,padding:8,marginBottom:12,fontSize:12,color:"#e65100",fontWeight:600}}>⚠ Cost of living has increased this month — bills are higher than previous months.</div>}
         <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16,justifyContent:"center",alignItems:"center"}}>
           {BN.map((n,i)=>{const sz=Math.max(48,Math.min(120,48+(ba[i]/mx)*72));
             const diff=prevBa?ba[i]-prevBa[i]:0;
@@ -547,30 +784,44 @@ function BudgetGame(){
     }else if(currentQ.type==="transport"){
       qC=(<div style={{background:"#fff",borderRadius:14,padding:20}}>
         <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>Getting to work{catPill("N")}</h3>
-        <p style={{fontSize:13,color:"#555",marginBottom:14}}>{ch} needs to get to work. <strong>Which option should {he(ch)} pick?</strong></p>
+        <p style={{fontSize:13,color:"#555",marginBottom:8}}>{ch} needs to get to work. <strong>Which option should {he(ch)} pick?</strong></p>
+        <div style={{background:"#e3f2fd",borderRadius:8,padding:6,marginBottom:12,fontSize:12,color:"#1565C0"}}>📍 {ch} lives {C[ch].dist} miles from work.</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14}}>
-          {TN.map((n,i)=><Tile key={n} opt={{d:getTN(ch,i),c:-TC[ch][i],t:"N",w:TW[ch][i]}} sel={selTr===i} onClick={()=>{SFX.tileSelect();setSelTr(i);setErr("");}} cc={C[ch].c}/>)}</div>
+          {TN.map((n,i)=><Tile key={n} opt={{d:getTN(ch,i),c:-transCosts[i],t:"N",w:TW[ch][i]}} sel={selTr===i} onClick={()=>{SFX.tileSelect();setSelTr(i);setErr("");}} cc={C[ch].c}/>)}</div>
         {err&&<div style={{background:"#ffebee",color:"#c62828",padding:8,borderRadius:8,fontSize:12,marginBottom:8}}>{err}</div>}
         <button onClick={submitAnswer} style={{background:C[ch].c,color:"#fff",border:"none",padding:"8px 28px",borderRadius:8,fontWeight:700,cursor:"pointer",float:"right"}}>Submit</button></div>);
     }else if(currentQ.type==="subs"){
-      const subTotal=selSubs.reduce((a,i)=>a+SC[ch][i],0);const overBudget=subTotal>ca;
+      const allSel=[...new Set([...lockedSubs,...selSubs])];
+      const actCost=selSubs.filter(i=>!lockedSubs.includes(i)).reduce((a,i)=>a+subCosts[i],0);
+      const overBudget=actCost>ca;
+      const lockedCostNote=mo>1?lockedSubs.reduce((a,i)=>a+subCosts[i],0):0;
       qC=(<div style={{background:"#fff",borderRadius:14,padding:20}}>
         <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>Subscriptions & Activities{catPill("W")}</h3>
-        <p style={{fontSize:13,color:"#555",marginBottom:14}}>{ch} wants to pick some subscriptions and activities. <strong>Choose at least 3.</strong> Available: {fmt(ca)}</p>
+        <p style={{fontSize:13,color:"#555",marginBottom:8}}>Choose at least 4 items total. Available: {fmt(ca)}</p>
+        {mo===1&&<div style={{background:"#fff3e0",borderRadius:8,padding:8,marginBottom:10,fontSize:12,color:"#e65100"}}>⚠ Subscriptions you pick will be locked and auto-deducted at the start of each future month. Activities can be changed monthly.</div>}
+        {mo>1&&lockedSubs.length>0&&<div style={{background:"#e3f2fd",borderRadius:8,padding:8,marginBottom:10,fontSize:12,color:"#1565C0"}}>🔒 Your subscriptions ({fmt(lockedCostNote)}/mo) were deducted at the start of this month. You can only change activities below.</div>}
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:8}}>
-          {SS.map((n,i)=><Tile key={n} opt={{d:getSS(ch,i),c:-SC[ch][i],t:"W",w:SW[i]}} sel={selSubs.includes(i)} onClick={()=>{if(selSubs.includes(i))SFX.tileDeselect();else SFX.tileSelect();setSelSubs(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i]);setErr("");}} cc={C[ch].c}/>)}</div>
+          {SS.map((n,i)=>{const isLocked=mo>1&&lockedSubs.includes(i);
+            return <Tile key={n} opt={{d:getSS(ch,i),c:-subCosts[i],t:"W",w:SW[i]}} badge={IS_SUB[i]?"Sub":"Activity"}
+              sel={selSubs.includes(i)||isLocked} locked={isLocked}
+              onClick={()=>{if(isLocked)return;if(selSubs.includes(i))SFX.tileDeselect();else SFX.tileSelect();setSelSubs(p=>p.includes(i)?p.filter(x=>x!==i):[...p,i]);setErr("");}} cc={C[ch].c}/>;})}</div>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-          <div style={{fontSize:12,color:overBudget?"#c62828":"#666"}}>Selected: {selSubs.length}/3 min — Total: {fmt(subTotal)} {overBudget?"⚠ Exceeds balance!":""}</div>
-          <button onClick={()=>{SFX.sweep();setSelSubs([]);}} style={{background:"none",border:"1px solid #bbb",borderRadius:12,padding:"3px 10px",fontSize:11,cursor:"pointer",color:"#666"}}>Clear all</button></div>
+          <div style={{fontSize:12,color:overBudget?"#c62828":"#666"}}>Selected: {allSel.length}/4 min — New cost: {fmt(actCost)} {overBudget?"⚠":""}</div>
+          {mo===1&&<button onClick={()=>{SFX.sweep();setSelSubs([]);}} style={{background:"none",border:"1px solid #bbb",borderRadius:12,padding:"3px 10px",fontSize:11,cursor:"pointer",color:"#666"}}>Clear all</button>}</div>
         {err&&<div style={{background:"#ffebee",color:"#c62828",padding:8,borderRadius:8,fontSize:12,marginBottom:8}}>{err}</div>}
-        <button onClick={submitAnswer} style={{background:C[ch].c,color:"#fff",border:"none",padding:"8px 28px",borderRadius:8,fontWeight:700,cursor:"pointer",float:"right"}}>Submit</button></div>);
+        <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>
+          <button onClick={submitAnswer} style={{background:C[ch].c,color:"#fff",border:"none",padding:"8px 28px",borderRadius:8,fontWeight:700,cursor:"pointer"}}>Submit</button>
+          <button onClick={()=>{SFX.open();setShowCalc(!showCalc);}} style={{background:"#555",color:"#fff",border:"none",padding:"8px 14px",borderRadius:8,cursor:"pointer",fontSize:16}}>🔢</button>
+        </div></div>);
     }else if(currentQ.type==="ctx"){
       const cq=currentQ.data;
       if(cq.m==="bubbles"){
         const items=cq.items||[];const mx=Math.max(...items.map(i=>i[1]));
         const colors=["#1565C0","#C62828","#6A1B9A","#00838F","#E65100"];
+        const wb=cq.opts[0].w;
+        const wbHint=wb.some(v=>v!==0)?<span style={{marginLeft:8,display:"inline-flex",gap:3,alignItems:"center"}}>{wb[0]!==0&&<><span style={{fontSize:11}}>👥</span><DP val={wb[0]}/></>}{wb[1]!==0&&<><span style={{fontSize:11}}>💪</span><DP val={wb[1]}/></>}{wb[2]!==0&&<><span style={{fontSize:11}}>😊</span><DP val={wb[2]}/></>}</span>:null;
         qC=(<div style={{background:"#fff",borderRadius:14,padding:20}}>
-          <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>{cq.h}{catPill(cq.cat)}</h3>
+          <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>{cq.h}{catPill(cq.cat)}{wbHint}</h3>
           <p style={{fontSize:13,color:"#555",marginBottom:14}}>{cq.x} <strong>{cq.q}</strong></p>
           <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16,justifyContent:"center",alignItems:"center"}}>
             {items.map(([name,cost],i)=>{const sz=Math.max(55,Math.min(110,55+(cost/mx)*55));return(<div key={name} style={{width:sz,height:sz,borderRadius:"50%",background:colors[i%5],display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700}}>
@@ -582,8 +833,10 @@ function BudgetGame(){
             <button onClick={()=>{SFX.open();setShowCalc(!showCalc);}} style={{background:"#555",color:"#fff",border:"none",padding:"8px 14px",borderRadius:8,cursor:"pointer",fontSize:16}}>🔢</button></div>
           {err&&<div style={{background:"#ffebee",color:"#c62828",padding:8,borderRadius:8,fontSize:12,marginTop:8}}>{err}</div>}</div>);
       }else if(cq.m==="input"){
+        const wb=cq.opts[0].w;
+        const wbHint=wb.some(v=>v!==0)?<span style={{marginLeft:8,display:"inline-flex",gap:3,alignItems:"center"}}>{wb[0]!==0&&<><span style={{fontSize:11}}>👥</span><DP val={wb[0]}/></>}{wb[1]!==0&&<><span style={{fontSize:11}}>💪</span><DP val={wb[1]}/></>}{wb[2]!==0&&<><span style={{fontSize:11}}>😊</span><DP val={wb[2]}/></>}</span>:null;
         qC=(<div style={{background:"#fff",borderRadius:14,padding:20}}>
-          <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>{cq.h}{catPill(cq.cat)}</h3>
+          <h3 style={{fontSize:18,fontWeight:800,marginBottom:3}}>{cq.h}{catPill(cq.cat)}{wbHint}</h3>
           <p style={{fontSize:13,color:"#555",marginBottom:14}}>{cq.x} <strong>{cq.q}</strong></p>
           <div style={{display:"flex",gap:6,alignItems:"center"}}>
             <span style={{fontWeight:600}}>£</span>
@@ -604,40 +857,43 @@ function BudgetGame(){
     return(<div style={{minHeight:"100vh",background:"#f0f2f5",padding:14}}>
       <Header/><div style={{maxWidth:780,margin:"0 auto",paddingTop:30}}>
         <Back/>
-        <Dash ch={ch} mo={mo} ca={ca} sav={sav} ns={ns} ws={ws} soc={soc} hlt={hlt} hap={hap} sal={sal} bon={bon} qNum={qStep+1} qTotal={questions.length}/>
+        <Dash ch={ch} mo={mo} ca={ca} sav={sav} ns={ns} ws={ws} soc={soc} hlt={hlt} hap={hap} moStart={moStart} bon={bon} qNum={qStep+1} qTotal={questions.length} onStmt={()=>setShowStmt(true)}/>
         <div key={transKey} style={{animation:qAnim==="slideInRight"?"slideInRight 0.35s ease":""}}>{qC}</div>
-      </div>{showCalc&&<Calc onClose={()=>setShowCalc(false)}/>}</div>);}
+      </div>{showCalc&&<Calc onClose={()=>setShowCalc(false)}/>}
+      {showStmt&&<Statement ch={ch} txns={transactions} ca={ca} onClose={()=>setShowStmt(false)}/>}
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+    </div>);}
 
   // ═══ SAVINGS TRANSFER ═══
   if(phase==="savingsTransfer"){
-    const isM3=mo===3;const es=sal+bon;const sTgt=Math.round(es*.2);
+    const es=moStart+bon;const sTgt=Math.round(es*.2);const isM3=mo===3;
     return(<div key={transKey} style={{animation:"fadeSlideIn 0.4s ease",minHeight:"100vh",background:"#f0f2f5",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
       <Header/>
       <div style={{maxWidth:420,width:"100%"}}>
         <ProgressBar mo={mo} qStep={questions.length} totalQs={questions.length} color={ch?C[ch].c:"#999"}/>
         <div style={{background:"#fff",borderRadius:18,padding:28,textAlign:"center"}}>
         <Back/>
-        <h3 style={{fontSize:20,fontWeight:800,marginBottom:6}}>End of Month {mo}</h3>
-        {isM3?<p style={{fontSize:13,color:"#555",marginBottom:14}}>It's the end of the game! All remaining money ({fmt(ca)}) will be transferred to savings.</p>
-        :<p style={{fontSize:13,color:"#555",marginBottom:14}}>How much of your remaining {fmt(ca)} would you like to save?</p>}
+        <h3 style={{fontSize:20,fontWeight:800,marginBottom:6}}>{isM3?"Final Month — ":""}End of Month {mo}</h3>
+        <p style={{fontSize:13,color:"#555",marginBottom:14}}>How much of your remaining {fmt(ca)} would you like to save?{isM3?" This is your last chance to save!":""}</p>
         <div style={{background:"#bbdefb",borderRadius:10,padding:12,marginBottom:10}}>
           <div style={{fontSize:12,color:"#1565C0"}}>Current savings: {fmt(sav)}</div></div>
         <div style={{background:"#e3f2fd",borderRadius:10,padding:8,marginBottom:14}}>
           <div style={{fontSize:11,color:"#1976D2",fontWeight:600}}>💡 Savings benchmark: {fmt(sTgt)} (20% of this month's income)</div></div>
-        {isM3?<div style={{fontSize:18,fontWeight:700,marginBottom:14}}>Transferring {fmt(ca)}</div>
-        :<><div style={{display:"flex",gap:6,alignItems:"center",marginBottom:10}}>
+        <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:10}}>
           <span>£</span>
           <input type="number" value={transAmt} onChange={e=>{SFX.key();setTransAmt(e.target.value);setErr("");}} style={{flex:1,padding:8,borderRadius:8,border:"2px solid #1565C0",fontSize:16,fontWeight:700}} placeholder="0" min="0"/></div>
         <div style={{display:"flex",gap:5,marginBottom:14,justifyContent:"center"}}>
-          {[["Keep all",0],["25%",25],["50%",50],["75%",75],["100%",100]].map(([l,p])=><button key={l} onClick={()=>{SFX.tileSelect();setTransAmt(String(Math.max(0,Math.round(ca*p/100))));setErr("");}} style={{background:"#e3f2fd",border:"1px solid #90caf9",borderRadius:16,padding:"3px 12px",fontSize:11,cursor:"pointer",fontWeight:600,color:"#1565C0"}}>{l}</button>)}</div></>}
+          {[["Keep all",0],["25%",25],["50%",50],["75%",75],["100%",100]].map(([l,p])=><button key={l} onClick={()=>{SFX.tileSelect();setTransAmt(String(Math.max(0,Math.round(ca*p/100))));setErr("");}} style={{background:"#e3f2fd",border:"1px solid #90caf9",borderRadius:16,padding:"3px 12px",fontSize:11,cursor:"pointer",fontWeight:600,color:"#1565C0"}}>{l}</button>)}</div>
         {err&&<div style={{background:"#ffebee",color:"#c62828",padding:8,borderRadius:8,fontSize:12,marginBottom:8}}>{err}</div>}
-        <button onClick={submitTransfer} style={{background:C[ch].c,color:"#fff",border:"none",padding:"10px 32px",borderRadius:24,fontSize:15,fontWeight:700,cursor:"pointer",width:"100%"}}>{isM3?"Transfer & See Results":"Confirm"}</button>
-      </div></div></div>);}
+        <button onClick={submitTransfer} style={{background:C[ch].c,color:"#fff",border:"none",padding:"10px 32px",borderRadius:24,fontSize:15,fontWeight:700,cursor:"pointer",width:"100%"}}>{isM3?"Transfer & Finish":"Confirm"}</button>
+      </div></div>
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+    </div>);}
 
   // ═══ MONTHLY SUMMARY ═══
   if(phase==="monthSummary"){
     const hist=mHist[mHist.length-1];if(!hist)return null;
-    const mSal=sal+(hist.bon||0);const nPct=mSal>0?hist.ns/mSal*100:0;const wPct=mSal>0?hist.ws/mSal*100:0;const sPct=mSal>0?hist.transferred/mSal*100:0;
+    const mSal=(hist.moStart||sal)+(hist.bon||0);const nPct=mSal>0?hist.ns/mSal*100:0;const wPct=mSal>0?hist.ws/mSal*100:0;const sPct=mSal>0?hist.transferred/mSal*100:0;
     const nTgt=Math.round(mSal*.5);const wTgt=Math.round(mSal*.3);const sTgt=Math.round(mSal*.2);
     const maxBar=Math.max(nTgt,hist.ns,wTgt,hist.ws,sTgt,hist.transferred,1);
     return(<div key={transKey} style={{animation:"fadeSlideIn 0.4s ease",minHeight:"100vh",background:"#f0f2f5",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
@@ -652,13 +908,15 @@ function BudgetGame(){
               <div style={{textAlign:"center"}}><div style={{fontSize:8,color:"#888"}}>Budget</div><div style={{width:22,height:Math.max(4,tgt/maxBar*48),background:col+"55",borderRadius:3}}/></div>
               <div style={{textAlign:"center"}}><div style={{fontSize:8,color:"#888"}}>Actual</div><div style={{width:22,height:Math.max(4,val/maxBar*48),background:col,borderRadius:3}}/></div></div>
             <div style={{fontSize:18,fontWeight:800,color:col}}>{fmt(val)}</div>
-            <div style={{fontSize:11,color:Math.abs(pct-target)<=5?"#388E3C":"#c62828",fontWeight:600}}>{Math.round(pct)}% {Math.abs(pct-target)<=5?"✓":"⚠"}</div>
+            <div style={{fontSize:11,color:Math.abs(Math.round(pct)-target)<=5?"#388E3C":"#c62828",fontWeight:600}}>{Math.round(pct)}% {Math.abs(Math.round(pct)-target)<=5?"✓":"⚠"}</div>
           </div>))}</div>
         <div style={{background:"#f0f0f0",borderRadius:10,padding:14,marginBottom:16,textAlign:"left"}}>
           <div style={{fontWeight:700,marginBottom:6,fontSize:13}}>Wellbeing</div>
           <WB label="Social" icon="👥" value={soc}/><WB label="Health" icon="💪" value={hlt}/><WB label="Happiness" icon="😊" value={hap}/></div>
         <button onClick={goNext} style={{background:C[ch].c,color:"#fff",border:"none",padding:"10px 32px",borderRadius:24,fontSize:15,fontWeight:700,cursor:"pointer"}}>{mo>=3?"View Overall Summary":"Continue to Month "+(mo+1)}</button>
-      </div></div>);}
+      </div>
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+    </div>);}
 
   // ═══ FINAL ═══
   if(phase==="final"){
@@ -693,9 +951,9 @@ function BudgetGame(){
         </div>
         <div style={{background:"#fff",borderRadius:18,padding:20,flex:"0 1 330px",display:"flex",flexDirection:"column"}}>
           <h3 style={{fontSize:16,fontWeight:800,marginBottom:12}}>Monthly Breakdown</h3>
-          {mHist.map((h,i)=>{const mS=sal+(h.bon||0);const nT=Math.round(mS*.5);const wT=Math.round(mS*.3);const sT=Math.round(mS*.2);
+          {mHist.map((h,i)=>{const mS=(h.moStart||sal)+(h.bon||0);const nT=Math.round(mS*.5);const wT=Math.round(mS*.3);const sT=Math.round(mS*.2);
             const mMax=Math.max(nT,h.ns,wT,h.ws,sT,h.transferred,1);
-            const nOkM=Math.abs((mS>0?h.ns/mS*100:0)-50)<=5;const wOkM=Math.abs((mS>0?h.ws/mS*100:0)-30)<=5;const sOkM=Math.abs((mS>0?h.transferred/mS*100:0)-20)<=5;
+            const nOkM=Math.abs(Math.round(mS>0?h.ns/mS*100:0)-50)<=5;const wOkM=Math.abs(Math.round(mS>0?h.ws/mS*100:0)-30)<=5;const sOkM=Math.abs(Math.round(mS>0?h.transferred/mS*100:0)-20)<=5;
             return <div key={i} style={{marginBottom:14,paddingBottom:14,borderBottom:i<mHist.length-1?"1px solid #ddd":"none"}}>
             <div style={{fontWeight:700,fontSize:13,marginBottom:8,color:C[ch].c}}>Month {h.mo}</div>
             <div style={{display:"flex",gap:12,justifyContent:"center",marginBottom:8}}>
@@ -711,13 +969,12 @@ function BudgetGame(){
             <div style={{display:"flex",gap:8,fontSize:11,marginTop:4}}>
               <span>👥 {wbSt(h.soc)}</span><span>💪 {wbSt(h.hlt)}</span><span>😊 {wbSt(h.hap)}</span></div>
           </div>;})}</div>
-      </div></div>);}
+      </div>
+      {showMap&&<GameMap ch={ch} mo={mo} qStep={qStep} questions={questions} phase={phase} onClose={()=>setShowMap(false)} onRestart={restart} onMute={toggleMute} muted={muted}/>}
+    </div>);}
 
   return <div style={{padding:24}}>Loading...</div>;
 }
 
-
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(BudgetGame));
-</script>
-</body>
-</html>
+</script></body></html>
